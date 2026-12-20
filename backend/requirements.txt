@@ -1,0 +1,14 @@
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
+pydantic==2.13.4
+python-dotenv==1.2.3
+# ETL package dependencies (manual refresh runs the pipeline in-process)
+requests==2.32.5
+beautifulsoup4==4.14.2
+pandas==2.3.1
+APScheduler==3.11.3
+# tests
+pytest==9.2.0
+httpx==0.28.1

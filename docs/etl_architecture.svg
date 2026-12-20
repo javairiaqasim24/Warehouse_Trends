@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 640" width="1240" height="640" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#776f8f"/>
+    </marker>
+    <style>
+      .stage { fill: #fffdf9; stroke: #c4b5fd; stroke-width: 1.5; }
+      .h { font-size: 14px; font-weight: 800; fill: #2b2540; }
+      .t { font-size: 11.5px; fill: #4d4566; }
+      .flow { stroke: #776f8f; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #a59fb8; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; marker-end: url(#arrow); }
+      .pill { font-size: 10.5px; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1240" height="640" fill="#fff8ef"/>
+  <text x="620" y="28" text-anchor="middle" font-size="17" font-weight="800" fill="#2b2540">ETL Architecture — GitHub Open Source Trends Warehouse</text>
+
+  <!-- Sources -->
+  <rect x="20" y="60" width="190" height="230" rx="14" fill="#ede8ff" stroke="#c4b5fd"/>
+  <text class="h" x="34" y="86">Sources</text>
+  <rect class="stage" x="34" y="100" width="162" height="88" rx="10"/>
+  <text class="t" x="44" y="120" font-weight="700">GitHub REST API</text>
+  <text class="t" x="44" y="138">/search/repositories</text>
+  <text class="t" x="44" y="154">/search/issues (is:issue / is:pr)</text>
+  <text class="t" x="44" y="170">/repos/{owner}/{repo}</text>
+  <rect class="stage" x="34" y="198" width="162" height="76" rx="10"/>
+  <text class="t" x="44" y="218" font-weight="700">GitHub Trending</text>
+  <text class="t" x="44" y="236">github.com/trending</text>
+  <text class="t" x="44" y="252">all · python · typescript</text>
+  <text class="t" x="44" y="266">jupyter-notebook · rust</text>
+
+  <!-- Extract -->
+  <rect class="stage" x="250" y="60" width="200" height="230" rx="14"/>
+  <text class="h" x="264" y="86">1 · Extract</text>
+  <text class="t" x="264" y="110">requests + BeautifulSoup</text>
+  <text class="t" x="264" y="130">• token from GITHUB_TOKEN env</text>
+  <text class="t" x="264" y="148">• pagination (100/page)</text>
+  <text class="t" x="264" y="166">• throttling per quota</text>
+  <text class="t" x="264" y="184">• rate-limit wait / Retry-After</text>
+  <text class="t" x="264" y="202">• exponential-backoff retries</text>
+  <text class="t" x="264" y="220">• batched repo: refresh</text>
+  <text class="t" x="264" y="238">• AI-relevance filter (trending)</text>
+  <text class="t" x="264" y="256">• graceful degradation</text>
+
+  <!-- Staging -->
+  <rect class="stage" x="490" y="60" width="170" height="230" rx="14"/>
+  <text class="h" x="504" y="86">2 · Stage</text>
+  <text class="t" x="504" y="110">schema stg</text>
+  <text class="t" x="504" y="132">stg.raw_repo</text>
+  <text class="t" x="504" y="148">  (run, repo, query, JSONB)</text>
+  <text class="t" x="504" y="170">stg.raw_trending</text>
+  <text class="t" x="504" y="186">  (run, scope, rank, …)</text>
+  <text class="t" x="504" y="214">raw payloads kept for</text>
+  <text class="t" x="504" y="230">lineage &amp; auditing</text>
+
+  <!-- Transform -->
+  <rect class="stage" x="700" y="60" width="240" height="230" rx="14"/>
+  <text class="h" x="714" y="86">3 · Transform (pandas)</text>
+  <text class="t" x="714" y="110">• validate required fields, names</text>
+  <text class="t" x="714" y="128">• drop negatives / bad timestamps</text>
+  <text class="t" x="714" y="146">• fill missing values</text>
+  <text class="t" x="714" y="164">• timestamps → UTC</text>
+  <text class="t" x="714" y="182">• standardize languages + family</text>
+  <text class="t" x="714" y="200">• normalize topics &amp; text</text>
+  <text class="t" x="714" y="218">• dedupe by repo_id (freshest)</text>
+  <text class="t" x="714" y="236">• classify AI category</text>
+  <text class="t" x="714" y="254">• derive growth from last snapshot</text>
+  <text class="t" x="714" y="272">• issue resolution mean / median</text>
+
+  <!-- Load -->
+  <rect class="stage" x="980" y="60" width="240" height="230" rx="14"/>
+  <text class="h" x="994" y="86">4 · Load (psycopg)</text>
+  <text class="t" x="994" y="110">• dims: upsert, SCD type 1</text>
+  <text class="t" x="994" y="128">• bridge: replace repo topics</text>
+  <text class="t" x="994" y="146">• fact_repo_snapshot: upsert on</text>
+  <text class="t" x="994" y="162">   (repo_key, date_key)</text>
+  <text class="t" x="994" y="180">• fact_trending: replace day+scope</text>
+  <text class="t" x="994" y="198">• enrichment: issues / PRs /</text>
+  <text class="t" x="994" y="214">   watchers, rotating subset</text>
+  <text class="t" x="994" y="232">• history never deleted</text>
+  <text class="t" x="994" y="250">• commits per step</text>
+
+  <path class="flow" d="M210 175 H248"/>
+  <path class="flow" d="M450 175 H488"/>
+  <path class="flow" d="M660 175 H698"/>
+  <path class="flow" d="M940 175 H978"/>
+
+  <!-- Warehouse -->
+  <rect x="520" y="340" width="420" height="150" rx="16" fill="#d5f8ec" stroke="#0fa587"/>
+  <text class="h" x="540" y="368">PostgreSQL 16 Data Warehouse</text>
+  <text class="t" x="540" y="392">dw  — dim_repo · dim_owner · dim_language · dim_date · dim_topic</text>
+  <text class="t" x="540" y="410">        bridge_repo_topic · fact_repo_snapshot · fact_trending</text>
+  <text class="t" x="540" y="432">mart — v_repo_latest · v_snapshot · v_daily_totals · v_language_daily</text>
+  <text class="t" x="540" y="450">        v_topic_daily · v_trending · v_post_trending · v_community_health</text>
+  <text class="t" x="540" y="468">        fn_repo_growth(days)</text>
+  <path class="flow" d="M1100 290 V415 H942"/>
+
+  <!-- Quality -->
+  <rect class="stage" x="980" y="340" width="240" height="150" rx="14"/>
+  <text class="h" x="994" y="366">5 · Data quality</text>
+  <text class="t" x="994" y="390">grain / uniqueness · volume drift</text>
+  <text class="t" x="994" y="408">star drops · issue/PR split</text>
+  <text class="t" x="994" y="426">trending vs API consistency</text>
+  <text class="t" x="994" y="444">coverage · invalid records</text>
+  <text class="t" x="994" y="462">→ etl.data_quality_result</text>
+
+  <!-- Orchestration -->
+  <rect x="20" y="340" width="460" height="150" rx="16" fill="#ffe4ef" stroke="#e8669e"/>
+  <text class="h" x="40" y="368">Orchestration &amp; monitoring</text>
+  <text class="t" x="40" y="392">• APScheduler (etl container): daily cron 02:00 UTC + start-up catch-up</text>
+  <text class="t" x="40" y="410">• Manual refresh: POST /api/etl/run (FastAPI background thread)</text>
+  <text class="t" x="40" y="428">• pg_try_advisory_lock → only one run at a time; interrupted runs closed</text>
+  <text class="t" x="40" y="446">• etl.etl_run (history, counts, status) · etl.etl_event (step log)</text>
+  <text class="t" x="40" y="464">• JSON structured logs → stdout + logs/etl.log (rotating)</text>
+  <path class="dash" d="M250 340 V292"/>
+
+  <!-- Consumers -->
+  <rect class="stage" x="300" y="540" width="300" height="80" rx="14"/>
+  <text class="h" x="316" y="566">FastAPI REST API (:8000)</text>
+  <text class="t" x="316" y="586">psycopg_pool · validation · pagination</text>
+  <text class="t" x="316" y="604">JSON error envelope · OpenAPI docs</text>
+  <rect class="stage" x="660" y="540" width="260" height="80" rx="14"/>
+  <text class="h" x="676" y="566">React dashboard (:8080)</text>
+  <text class="t" x="676" y="586">TypeScript · Tailwind · Recharts</text>
+  <text class="t" x="676" y="604">nginx serves SPA, proxies /api</text>
+  <rect class="stage" x="960" y="540" width="260" height="80" rx="14"/>
+  <text class="h" x="976" y="566">Metabase BI (:3000)</text>
+  <text class="t" x="976" y="586">native SQL questions on mart.*</text>
+  <text class="t" x="976" y="604">auto-provisioned dashboard</text>
+  <path class="flow" d="M640 490 V512 H450 V538"/>
+  <path class="flow" d="M600 580 H658"/>
+  <path class="flow" d="M840 490 V512 H1090 V538"/>
+</svg>

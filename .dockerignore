@@ -1,0 +1,8 @@
+frontend/node_modules
+frontend/dist
+logs
+*.log
+logs_run1.txt
+.env
+**/__pycache__
+.git

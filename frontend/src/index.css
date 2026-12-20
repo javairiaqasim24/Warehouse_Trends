@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    @apply bg-cream-100 text-ink-900 dark:bg-plum-950 dark:text-plum-300 font-sans;
+    background-image:
+      radial-gradient(60rem 30rem at 110% -10%, rgba(196, 181, 253, 0.28), transparent 60%),
+      radial-gradient(50rem 30rem at -10% 110%, rgba(174, 240, 217, 0.22), transparent 60%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(60rem 30rem at 110% -10%, rgba(124, 92, 214, 0.16), transparent 60%),
+      radial-gradient(50rem 30rem at -10% 110%, rgba(15, 165, 135, 0.08), transparent 60%);
+  }
+  :focus-visible { @apply outline-none ring-2 ring-lavender-400 ring-offset-2 ring-offset-cream-100 dark:ring-offset-plum-950; }
+}
+
+@layer components {
+  .card {
+    @apply rounded-3xl border border-lavender-100/80 bg-cream-50/90 shadow-soft backdrop-blur
+           dark:border-plum-800 dark:bg-plum-850/90;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold transition
+           active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply btn bg-lavender-500 text-white shadow-soft hover:bg-lavender-600; }
+  .btn-ghost {
+    @apply btn border border-lavender-100 bg-white/70 text-ink-700 hover:bg-lavender-50
+           dark:border-plum-700 dark:bg-plum-800 dark:text-plum-300 dark:hover:bg-plum-700;
+  }
+  .input {
+    @apply w-full rounded-2xl border border-lavender-100 bg-white/80 px-3.5 py-2 text-sm text-ink-900
+           placeholder:text-ink-400 transition focus:border-lavender-300 focus:outline-none focus:ring-2 focus:ring-lavender-200
+           dark:border-plum-700 dark:bg-plum-800 dark:text-plum-300 dark:focus:ring-lavender-700;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full bg-lavender-50 px-2.5 py-0.5 text-xs font-medium text-lavender-700
+           dark:bg-plum-800 dark:text-lavender-300;
+  }
+  .label { @apply text-xs font-semibold uppercase tracking-wider text-ink-500 dark:text-plum-400; }
+  .muted { @apply text-ink-500 dark:text-plum-400; }
+  .skeleton {
+    @apply rounded-2xl;
+    background: linear-gradient(90deg, rgba(196,181,253,.15) 0%, rgba(196,181,253,.35) 50%, rgba(196,181,253,.15) 100%);
+    background-size: 800px 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  .tbl th { @apply whitespace-nowrap px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-ink-500 dark:text-plum-400; }
+  .tbl td { @apply px-3 py-2.5 align-middle; }
+  .tbl tbody tr { @apply border-t border-lavender-100/70 transition-colors hover:bg-lavender-50/60 dark:border-plum-800 dark:hover:bg-plum-800/60; }
+}
+
+@keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+
+.recharts-cartesian-grid line { stroke-dasharray: 3 4; }
+.recharts-tooltip-cursor { fill: rgba(124, 92, 214, 0.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

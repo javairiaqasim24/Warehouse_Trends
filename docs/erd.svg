@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <style>
+      .box { fill: #fffdf9; stroke: #c4b5fd; stroke-width: 1.5; }
+      .fact .hdr { fill: #7c5cd6; }
+      .dim .hdr { fill: #0fa587; }
+      .bridge .hdr { fill: #e8669e; }
+      .title { fill: #fff; font-size: 14px; font-weight: 700; }
+      .col { fill: #2b2540; font-size: 12px; }
+      .key { font-size: 10px; font-weight: 700; }
+      .pk { fill: #c2410c; } .fk { fill: #3f86e0; } .uk { fill: #0b8a71; }
+      .rel { stroke: #776f8f; stroke-width: 1.6; fill: none; }
+      .ref { stroke: #a59fb8; stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; }
+      .card { fill: #4d4566; font-size: 11px; font-weight: 700; }
+      .note { fill: #776f8f; font-size: 11px; }
+    </style>
+  </defs>
+  <rect width="1200" height="800" fill="#fff8ef"/>
+  <text x="600" y="22" text-anchor="middle" font-size="16" font-weight="800" fill="#2b2540">GitHub Open Source Trends Warehouse — Star Schema (schema dw)</text>
+
+  <!-- relationships (drawn first, under boxes) -->
+  <path class="rel" d="M440 95 H320"/><text class="card" x="426" y="90">N</text><text class="card" x="326" y="90">1</text>
+  <path class="rel" d="M440 245 H320"/><text class="card" x="426" y="240">N</text><text class="card" x="326" y="240">1</text>
+  <path class="rel" d="M760 125 H880"/><text class="card" x="766" y="120">N</text><text class="card" x="868" y="120">1</text>
+  <path class="rel" d="M600 418 V470"/><text class="card" x="606" y="432">N</text><text class="card" x="606" y="466">1</text>
+  <path class="rel" d="M1020 310 V231"/><text class="card" x="1026" y="304">N</text><text class="card" x="1026" y="244">1</text>
+  <path class="rel" d="M880 430 H820 V570 H760"/><text class="card" x="866" y="425">N</text><text class="card" x="766" y="565">1</text>
+  <path class="rel" d="M320 492 H440"/><text class="card" x="326" y="487">N</text><text class="card" x="428" y="487">1</text>
+  <path class="rel" d="M180 512 V570"/><text class="card" x="186" y="526">N</text><text class="card" x="186" y="566">1</text>
+  <path class="ref" d="M440 640 H380 V130 H320"/>
+  <path class="ref" d="M440 670 H400 V275 H320"/>
+  <path class="ref" d="M760 690 H1180 V200 H1160"/>
+
+  <!-- Fact_Repo_Snapshot -->
+  <g class="fact">
+    <rect class="box" x="440" y="40" width="320" height="378" rx="12"/>
+    <path class="hdr" d="M440 52 a12 12 0 0 1 12 -12 h296 a12 12 0 0 1 12 12 v18 h-320z"/>
+    <text class="title" x="452" y="61">fact_repo_snapshot  (periodic snapshot)</text>
+    <g class="col">
+      <text x="452" y="88"><tspan class="key pk">PK</tspan><tspan class="key fk"> FK</tspan>  repo_key</text>
+      <text x="452" y="105"><tspan class="key pk">PK</tspan><tspan class="key fk"> FK</tspan>  date_key</text>
+      <text x="452" y="122"><tspan class="key fk">FK</tspan>  owner_key</text>
+      <text x="452" y="139"><tspan class="key fk">FK</tspan>  language_key</text>
+      <text x="452" y="156">stars · forks · watchers</text>
+      <text x="452" y="173">open_issues_and_prs</text>
+      <text x="452" y="190">open_issues · closed_issues</text>
+      <text x="452" y="207">open_prs · merged_prs · prs_opened_30d</text>
+      <text x="452" y="224">avg_issue_resolution_hours</text>
+      <text x="452" y="241">median_issue_resolution_hours</text>
+      <text x="452" y="258">resolution_sample_size · size_kb</text>
+      <text x="452" y="275"><tspan class="key fk">FK</tspan>  prev_snapshot_date_key</text>
+      <text x="452" y="292">star_delta · days_since_prev</text>
+      <text x="452" y="309">daily_star_growth</text>
+      <text x="452" y="326">community_collected</text>
+      <text x="452" y="343"><tspan class="key fk">FK</tspan>  run_id → etl.etl_run</text>
+      <text x="452" y="360">collected_at</text>
+      <text class="note" x="452" y="390">GRAIN: 1 row per repository per UTC day</text>
+      <text class="note" x="452" y="406">Upsert ON CONFLICT (repo_key, date_key)</text>
+    </g>
+  </g>
+
+  <!-- Fact_Trending -->
+  <g class="fact">
+    <rect class="box" x="880" y="310" width="280" height="168" rx="12"/>
+    <path class="hdr" d="M880 322 a12 12 0 0 1 12 -12 h256 a12 12 0 0 1 12 12 v18 h-280z"/>
+    <text class="title" x="892" y="331">fact_trending</text>
+    <g class="col">
+      <text x="892" y="358"><tspan class="key pk">PK</tspan><tspan class="key fk"> FK</tspan>  repo_key</text>
+      <text x="892" y="375"><tspan class="key pk">PK</tspan><tspan class="key fk"> FK</tspan>  date_key</text>
+      <text x="892" y="392"><tspan class="key pk">PK</tspan>  trending_scope</text>
+      <text x="892" y="409"><tspan class="key uk">UK</tspan>  trending_rank (date, scope, rank)</text>
+      <text x="892" y="426">daily_stars_gained · stars_at_scrape</text>
+      <text class="note" x="892" y="452">GRAIN: repo × day × trending list</text>
+      <text class="note" x="892" y="468">Day+scope replaced on re-run</text>
+    </g>
+  </g>
+
+  <!-- Dim_Owner -->
+  <g class="dim">
+    <rect class="box" x="40" y="40" width="280" height="123" rx="12"/>
+    <path class="hdr" d="M40 52 a12 12 0 0 1 12 -12 h256 a12 12 0 0 1 12 12 v18 h-280z"/>
+    <text class="title" x="52" y="61">dim_owner  (SCD 1)</text>
+    <g class="col">
+      <text x="52" y="88"><tspan class="key pk">PK</tspan>  owner_key (serial)</text>
+      <text x="52" y="105"><tspan class="key uk">UK</tspan>  owner_id (GitHub)</text>
+      <text x="52" y="122">login · owner_type</text>
+      <text x="52" y="139">avatar_url · html_url</text>
+    </g>
+  </g>
+
+  <!-- Dim_Language -->
+  <g class="dim">
+    <rect class="box" x="40" y="200" width="280" height="89" rx="12"/>
+    <path class="hdr" d="M40 212 a12 12 0 0 1 12 -12 h256 a12 12 0 0 1 12 12 v18 h-280z"/>
+    <text class="title" x="52" y="221">dim_language</text>
+    <g class="col">
+      <text x="52" y="248"><tspan class="key pk">PK</tspan>  language_key (serial)</text>
+      <text x="52" y="265"><tspan class="key uk">UK</tspan>  language_name · language_family</text>
+    </g>
+  </g>
+
+  <!-- Bridge -->
+  <g class="bridge">
+    <rect class="box" x="40" y="440" width="280" height="72" rx="12"/>
+    <path class="hdr" d="M40 452 a12 12 0 0 1 12 -12 h256 a12 12 0 0 1 12 12 v18 h-280z"/>
+    <text class="title" x="52" y="461">bridge_repo_topic</text>
+    <g class="col">
+      <text x="52" y="488"><tspan class="key pk">PK</tspan><tspan class="key fk"> FK</tspan>  repo_key</text>
+      <text x="52" y="505"><tspan class="key pk">PK</tspan><tspan class="key fk"> FK</tspan>  topic_key</text>
+    </g>
+  </g>
+
+  <!-- Dim_Topic -->
+  <g class="dim">
+    <rect class="box" x="40" y="570" width="280" height="89" rx="12"/>
+    <path class="hdr" d="M40 582 a12 12 0 0 1 12 -12 h256 a12 12 0 0 1 12 12 v18 h-280z"/>
+    <text class="title" x="52" y="591">dim_topic</text>
+    <g class="col">
+      <text x="52" y="618"><tspan class="key pk">PK</tspan>  topic_key (serial)</text>
+      <text x="52" y="635"><tspan class="key uk">UK</tspan>  topic_name · is_ai_topic</text>
+    </g>
+  </g>
+
+  <!-- Dim_Date -->
+  <g class="dim">
+    <rect class="box" x="880" y="40" width="280" height="191" rx="12"/>
+    <path class="hdr" d="M880 52 a12 12 0 0 1 12 -12 h256 a12 12 0 0 1 12 12 v18 h-280z"/>
+    <text class="title" x="892" y="61">dim_date  (2008 – 2032)</text>
+    <g class="col">
+      <text x="892" y="88"><tspan class="key pk">PK</tspan>  date_key (YYYYMMDD)</text>
+      <text x="892" y="105"><tspan class="key uk">UK</tspan>  full_date</text>
+      <text x="892" y="122">year · quarter · month</text>
+      <text x="892" y="139">month_name · year_month</text>
+      <text x="892" y="156">iso_week · day_of_month</text>
+      <text x="892" y="173">day_of_week · day_name</text>
+      <text x="892" y="190">is_weekend</text>
+    </g>
+  </g>
+
+  <!-- Dim_Repo -->
+  <g class="dim">
+    <rect class="box" x="440" y="470" width="320" height="242" rx="12"/>
+    <path class="hdr" d="M440 482 a12 12 0 0 1 12 -12 h296 a12 12 0 0 1 12 12 v18 h-320z"/>
+    <text class="title" x="452" y="491">dim_repo  (SCD 1)</text>
+    <g class="col">
+      <text x="452" y="518"><tspan class="key pk">PK</tspan>  repo_key (serial)</text>
+      <text x="452" y="535"><tspan class="key uk">UK</tspan>  repo_id (GitHub, rename-safe)</text>
+      <text x="452" y="552">full_name · name · description</text>
+      <text x="452" y="569">html_url · homepage</text>
+      <text x="452" y="586">license_spdx · license_name</text>
+      <text x="452" y="603">ai_category · is_fork · is_archived</text>
+      <text x="452" y="620">created_at · pushed_at · gh_updated_at</text>
+      <text x="452" y="637"><tspan class="key fk">FK</tspan>  owner_key  (current)</text>
+      <text x="452" y="654"><tspan class="key fk">FK</tspan>  language_key  (current)</text>
+      <text x="452" y="671"><tspan class="key fk">FK</tspan>  created_date_key  (role-playing date)</text>
+      <text x="452" y="688">discovered_via · community_checked_at</text>
+    </g>
+  </g>
+
+  <!-- legend -->
+  <g transform="translate(880,520)">
+    <rect width="280" height="150" rx="12" fill="#fffdf9" stroke="#ece7f7"/>
+    <text x="14" y="24" font-size="13" font-weight="700" fill="#2b2540">Legend</text>
+    <rect x="14" y="36" width="14" height="14" rx="3" fill="#7c5cd6"/><text class="col" x="36" y="48">Fact table</text>
+    <rect x="130" y="36" width="14" height="14" rx="3" fill="#0fa587"/><text class="col" x="152" y="48">Dimension</text>
+    <rect x="14" y="58" width="14" height="14" rx="3" fill="#e8669e"/><text class="col" x="36" y="70">Bridge (many-to-many)</text>
+    <path class="rel" d="M14 90 H60"/><text class="col" x="68" y="94">fact → dimension (N : 1)</text>
+    <path class="ref" d="M14 110 H60"/><text class="col" x="68" y="114">dimension attribute reference</text>
+    <text class="col" x="14" y="138"><tspan class="key pk">PK</tspan> primary  <tspan class="key fk">FK</tspan> foreign  <tspan class="key uk">UK</tspan> unique</text>
+  </g>
+  <text class="note" x="40" y="760">Also: stg.raw_repo / stg.raw_trending (JSON landing), etl.etl_run / etl.etl_event / etl.data_quality_result (metadata), mart.* analytical views.</text>
+</svg>

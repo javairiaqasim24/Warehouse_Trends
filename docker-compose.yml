@@ -1,0 +1,130 @@
+name: github-trends-warehouse
+
+x-db-env: &db-env
+  DATABASE_URL: postgresql://${POSTGRES_USER:-dwbi}:${POSTGRES_PASSWORD:-dwbi_password}@db:5432/${POSTGRES_DB:-github_dw}
+  GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+  ETL_MIN_STARS: ${ETL_MIN_STARS:-1000}
+  ETL_MAX_PAGES: ${ETL_MAX_PAGES:-2}
+  ETL_ENRICH_LIMIT: ${ETL_ENRICH_LIMIT:-150}
+  ETL_ENRICH_LIMIT_ANON: ${ETL_ENRICH_LIMIT_ANON:-25}
+  ETL_TRENDING_SCOPES: ${ETL_TRENDING_SCOPES:-all,python,typescript,jupyter-notebook,rust}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  DB_SQL_DIR: /app/database
+  LOG_DIR: /app/logs
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-github_dw}
+      POSTGRES_USER: ${POSTGRES_USER:-dwbi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dwbi_password}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_dim_date.sql:/docker-entrypoint-initdb.d/02_dim_date.sql:ro
+      - ./database/03_views.sql:/docker-entrypoint-initdb.d/03_views.sql:ro
+      - ./database/05_metabase_db.sql:/docker-entrypoint-initdb.d/05_metabase_db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dwbi} -d ${POSTGRES_DB:-github_dw}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Daily ETL (APScheduler). Also runs once at start-up if today's snapshot is missing.
+  etl:
+    build:
+      context: .
+      dockerfile: etl/Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "gh_etl", "schedule"]
+    environment:
+      <<: *db-env
+      ETL_SCHEDULE_HOUR: ${ETL_SCHEDULE_HOUR:-2}
+      ETL_SCHEDULE_MINUTE: ${ETL_SCHEDULE_MINUTE:-0}
+      ETL_RUN_ON_STARTUP: ${ETL_RUN_ON_STARTUP:-true}
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *db-env
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+
+  metabase:
+    image: metabase/metabase:v0.52.x
+    restart: unless-stopped
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: metabase_app
+      MB_DB_PORT: 5432
+      MB_DB_USER: ${POSTGRES_USER:-dwbi}
+      MB_DB_PASS: ${POSTGRES_PASSWORD:-dwbi_password}
+      MB_DB_HOST: db
+    ports:
+      - "${METABASE_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+
+  # One-shot: creates the admin user, the warehouse connection, questions and
+  # the "GitHub AI Ecosystem" dashboard through the Metabase REST API.
+  metabase-setup:
+    build:
+      context: .
+      dockerfile: etl/Dockerfile
+    command: ["python", "/app/metabase/setup_metabase.py"]
+    environment:
+      MB_URL: http://metabase:3000
+      MB_ADMIN_EMAIL: ${MB_ADMIN_EMAIL:-admin@example.com}
+      MB_ADMIN_PASSWORD: ${MB_ADMIN_PASSWORD:-Warehouse2026!}
+      DW_HOST: db
+      DW_PORT: 5432
+      DW_DB: ${POSTGRES_DB:-github_dw}
+      DW_USER: ${POSTGRES_USER:-dwbi}
+      DW_PASSWORD: ${POSTGRES_PASSWORD:-dwbi_password}
+    volumes:
+      - ./metabase:/app/metabase:ro
+    depends_on:
+      metabase:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  pgdata:
