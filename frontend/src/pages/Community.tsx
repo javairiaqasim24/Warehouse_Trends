@@ -49,7 +49,7 @@ export default function Community() {
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={d.resolution_buckets} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                     <CartesianGrid vertical={false} stroke={chart.grid} />
-                    <XAxis dataKey="bucket" interval={0} stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} />
+                    <XAxis dataKey="bucket" interval={0} tickFormatter={(v: string) => v.replace(/ days?$/, 'd')} stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} />
                     <YAxis allowDecimals={false} stroke={chart.axis} fontSize={11} tickLine={false} axisLine={false} width={32} />
                     <Tooltip content={<TooltipBox valueFormatter={(v) => `${v} repos`} />} />
                     <Bar isAnimationActive={ANIMATE} dataKey="repos" name="Repositories" fill={chart.series[1]} radius={[4, 4, 0, 0]} maxBarSize={48} />

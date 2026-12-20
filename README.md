@@ -19,6 +19,23 @@ a React analytics dashboard and Metabase.
 
 ---
 
+## Dashboard
+
+Screenshots of the React dashboard (`http://localhost:8080`), taken on 20 Dec 2026 with real data from the
+first snapshot day. Growth charts show an explanatory placeholder until a second daily snapshot exists:
+growth is only ever computed from real consecutive observations, never estimated.
+
+![Overview page](docs/screenshots/overview.png)
+
+| | |
+|---|---|
+| **Repository Explorer**: search, filter and sort all tracked repositories<br>[![Repository Explorer](docs/screenshots/explorer.png)](docs/screenshots/explorer.png) | **Repository detail**: per-repo stats, growth windows, star history<br>[![Repository detail](docs/screenshots/repo-detail.png)](docs/screenshots/repo-detail.png) |
+| **Trending**: daily GitHub Trending ranks, ROLLUP by category, post-trending growth<br>[![Trending](docs/screenshots/trending.png)](docs/screenshots/trending.png) | **Languages & Topics**: leaderboard, CUBE matrix of language × AI category<br>[![Languages & Topics](docs/screenshots/languages.png)](docs/screenshots/languages.png) |
+| **Organizations**: owner rankings and GROUPING SETS by owner type, license, category<br>[![Organizations](docs/screenshots/organizations.png)](docs/screenshots/organizations.png) | **Community Health**: issue resolution time, issues vs. PRs, health leaderboard<br>[![Community Health](docs/screenshots/community.png)](docs/screenshots/community.png) |
+| **Data Management**: ETL run history, data-quality checks, logs, manual refresh<br>[![Data Management](docs/screenshots/data-management.png)](docs/screenshots/data-management.png) | **Dark mode**: every page has a light and a dark theme<br>[![Overview in dark mode](docs/screenshots/overview-dark.png)](docs/screenshots/overview-dark.png) |
+
+---
+
 ## 1. Quick start (Windows)
 
 **Prerequisites:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) running with WSL 2.
